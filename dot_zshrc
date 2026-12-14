@@ -38,7 +38,8 @@ if (( $+commands[uv] )); then
     source <(uv generate-shell-completion zsh)
 fi
 if (( $+commands[codex] )); then
-    source <(codex completion zsh)
+    source <(command codex completion zsh)
+    alias codex="codex --no-daemon --profile shared"
 fi
 
 # Fuzzy completion & key bindings

@@ -1,0 +1,22 @@
+approvals_reviewer = "guardian_subagent"
+model = "gpt-6.3-astra"
+model_reasoning_effort = "medium"
+approval_policy = "on-request"
+sandbox_mode = "workspace-write"
+service_tier = "fast"
+model_verbosity = "low"
+
+[tui]
+status_line = ["model-with-reasoning", "current-dir", "git-branch", "pull-request-number", "context-used", "context-window-size", "weekly-limit", "estimated-thread-cost", "fast-mode"]
+status_line_use_colors = true
+theme = "nord"
+sidebar_width_percent = 49
+session_picker_view = "dense"
+
+[features]
+memories = true
+daemon_auto_start = false
+
+[memories]
+generate_memories = true
+use_memories = false
