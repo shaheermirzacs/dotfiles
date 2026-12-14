@@ -64,9 +64,6 @@
     "trust_all_worktrees": true,
   },
   "terminal": {
-    "shell": {
-      "program": "/opt/homebrew/bin/bash"
-    },
     "font_size": 16.0,
     "font_family": "monospace",
   },

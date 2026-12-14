@@ -1,13 +1,14 @@
 {{ if eq .chezmoi.os "darwin" -}}
 #!/bin/bash
 set -e
+export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
 
 # Install Homebrew if missing.
 if ! command -v brew >/dev/null 2>&1; then
     /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 fi
 
-brew bundle --file=/dev/stdin <<'EOF'
+brew bundle --no-upgrade --file=/dev/stdin <<'EOF'
 {{ range .packages.darwin.brews -}}
 brew {{ . | quote }}
 {{ end -}}

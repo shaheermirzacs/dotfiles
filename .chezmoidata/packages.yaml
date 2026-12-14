@@ -1,33 +1,39 @@
 packages:
   darwin:
     brews:
-      - bash
-      - bash-completion@2
       - bat
       - shaheermirzacs/tap/omp
       - chezmoi
       - duckdb
       - fd
       - fzf
+      - fzf-tab
       - gemini-cli
       - gh
       - git
       - git-lfs
       - glab
+      - glow
       - go
       - go-task
       - googleworkspace-cli
+      - htop
       - jj
+      - jq
       - just
       - just-lsp
+      - lua-language-server
+      - marksman
       - neovim
       - node
       - pandoc
       - poppler
       - ripgrep
       - starship
+      - taplo
       - tmux
       - tree
+      - typst
       - uv
       - zoxide
     casks:
@@ -35,3 +41,111 @@ packages:
       - font-victor-mono
       - font-victor-mono-nerd-font
       - codex
+  linux:
+    system:
+      common: [zsh, git, git-lfs, tmux, tree, file, jq, curl, ca-certificates, python3, unzip, htop]
+      apt: [dnsutils, openssh-client]
+      dnf: [bind-utils, openssh-clients]
+      pacman:
+        - bind
+        - openssh
+        - bat
+        - fd
+        - fzf
+        - github-cli
+        - glab
+        - glow
+        - go-task
+        - jujutsu
+        - just
+        - lua-language-server
+        - marksman
+        - neovim
+        - nodejs
+        - npm
+        - ripgrep
+        - starship
+        - taplo-cli
+        - typst
+        - uv
+        - zoxide
+    binaries:
+      glow:
+        version: "3.1.0"
+        amd64: cd7d25a9dda31e658b543b22628838f84fb4752d531ddbef882c3ef8133096d7
+        arm64: 909b02376eafd60480e19b2549aded0ee7e5533c438aa0bdabafcb144bc16991
+      luaLanguageServer:
+        version: "3.19.4"
+        amd64: a43117ea088ff99c5b312e57c2d491d5fe4d31c9014550778d95aee1e356a558
+        arm64: daf2d6378fb77f33276918503e2bef365c68f5b53961e0a6a66ae22657340e6d
+      marksman:
+        version: "2026-02-08"
+        amd64: be5098e8213219269c47fc0d916a66fa31ce0602ec967475c722260aabf26087
+        arm64: db8e124527f7f8048e3e6c91821b9c52ef173d92c01e47d221bf1337afd962fb
+      taplo:
+        version: "0.10.0"
+        amd64: 8fe196b894ccf9072f98d4e1013a180306e17d244830b03986ee5e8eabeb6156
+        arm64: 033681d01eec8376c3fd38fa3703c79316f5e14bb013d859943b60a07bccdcc3
+      typst:
+        version: "0.15.1"
+        amd64: a6d077d0a95eed5a2eba715b2dae06be954f624ccbf85758a03f389ded33118c
+        arm64: 5aa8d74a3d906e60ea12a66ac2f37f8eef1b14cbad7182a745e393a10c23dcee
+      fzf:
+        version: "0.75.0"
+        amd64: 0d6640f83582d991cf429754baad64b07e3a4e439a6019670f4b91da1314141c
+        arm64: bd0717badb6a5620387e014bb94209aac4d9eab6ab77b5348eabb0833aeb4d59
+      fd:
+        version: "10.5.2"
+        amd64: 7e2d07fa2b8807642aaec67b7e2972a9fbe4db26fcb340a7372392db42b26694
+        arm64: 63ea52cb31586e6d98efa2f06d73d542f16c7d0c4af0f07b579aaf9714cf907a
+      bat:
+        version: "0.27.0"
+        amd64: 350b244087c555d316f82c3c2ee45e3273b4dac2530890be892452eb8aa3d22c
+        arm64: 4a071fc6bcf3cd6eca70981b172cf0f0e25ba8caa286daddaf4303576172f9bd
+      starship:
+        version: "1.28.0"
+        amd64: fbb1a6b10f148b0cc7a174601430d0f29b80df2a115f2ab2cfc3b1c744df0e04
+        arm64: d29296faadd11db877086492dca0a3e8bb042ddaf9c3501323102a35ea20a499
+      zoxide:
+        version: "0.11.0"
+        amd64: 566b8401ac2bf1bb8e3c7f823fc7061624b86ad330862ba99bcebd478dce19b0
+        arm64: e45793bd38b9ef8aedfda080180a8e34a34ff09a66b0c01f4c610d7ef0ee1bf5
+      glab:
+        version: "1.126.0"
+        amd64: f386519ba83e9482979992ee7f60eeebee4d95b950f95f4fe7289e0a1b1ea74c
+        arm64: de5e92c9c8b306eeebb19daa854d48101b78328850e7b9cd677ecd6f98cd4391
+      gh:
+        version: "2.107.0"
+        amd64: 3ff57ee1d323cf8ccb836f8fa4e59b9490aec0ebf596478e90f2ddd796bbb270
+        arm64: 2aa49071b5cc4665ae6f3af7d513f874fa9a648daf0aa4107f0630444ffbca1f
+      ripgrep:
+        version: "16.0.0"
+        arm64: 374f1886be881e8e8683d7107278f7af1b6017fda75eb97de71f5783f42b0110
+        amd64: 54268ab4643c00a290a29b0086066d64b3f56236dd805ec64629a86f9bd29fd0
+      uv:
+        version: "0.13.15"
+        arm64: eab6756903bfbaf27015064efa62cf673666824af90cae099f5ba309005fd133
+        amd64: 9312d81a64fc84137f4dadcd7159dbe5d646abb5d1d409a7f3c5a3ba2f6eed3b
+      jj:
+        version: "0.48.0"
+        arm64: 70e76772b37f5ef6bab8f896958b9bff9c9ace880b7219f7ca22a31887603dd9
+        amd64: 8b9f6a597d9c06a6e12cc4462438ce0b19c8bf493344423f8d66a099601ffd2e
+      just:
+        version: "1.59.0"
+        arm64: 23871b1702bfd550fb5f901778fd4290ecf2ee034a45a889fbe96d89b188086d
+        amd64: 409044617b6f06517c1035e55ca38c8c856ff8b650e41bc2aa1ef82d5903a23e
+      task:
+        version: "3.55.0"
+        amd64: 82ed42072d958476ee5da1619366bcc6bff06cc567eb1403e83be3b03a21dd03
+        arm64: 6dadcfe592c04b1ac4cbb3175cf4388a61e01359ce699164a2ddf441a50d36db
+      neovim:
+        version: "0.13.0"
+        arm64: 2b7008f7f7dbf794b5d9e9a21422d629b4e46df98954b67eca1e0700c21f98b8
+        amd64: c5729f72f4e1928b5a986237f6b9e0751471724734389c3d6110dab857a805a0
+      node:
+        version: "24.24.0"
+        amd64: e18f625c59096773a08eabc889e41a9b44a265478ca3ad36441b66f8216dde17
+        arm64: 1d72b6c0f94bed300f455af7a57c373b1b899cf6768c51176b336a200db5de31
+    fzf-tab:
+      version: "1.3.0"
+      sha256: d75ac08c2c8af5a6a0478787b0f11fabbe24951973b7841ae963431e2070ee9a

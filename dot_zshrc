@@ -1,12 +1,17 @@
 # Environment & PATH
 typeset -U path
-if [[ -x /opt/homebrew/bin/brew ]]; then
-    eval "$(/opt/homebrew/bin/brew shellenv zsh)"
-fi
-[[ -d "$HOME/bin" ]] && path=("$HOME/bin" $path)
-[[ -d "$HOME/.local/bin" ]] && path=("$HOME/.local/bin" $path)
-[[ -d "$HOME/.cargo/bin" ]] && path=("$HOME/.cargo/bin" $path)
-[[ -d "$HOME/go/bin" ]] && path=("$HOME/go/bin" $path)
+for brew_path in /opt/homebrew/bin/brew /usr/local/bin/brew; do
+    if [[ -x $brew_path ]]; then
+        eval "$("$brew_path" shellenv zsh)"
+        break
+    fi
+done
+for bin_dir in "$HOME"/.local/opt/{node,nvim,lua-language-server}/bin \
+               "$HOME"/{bin,.local/bin,.cargo/bin,go/bin}; do
+    [[ -d $bin_dir ]] && path=("$bin_dir" $path)
+done
+unset brew_path bin_dir
+
 export CLICOLOR=1
 export VISUAL=nvim
 export EDITOR="$VISUAL"
@@ -15,13 +20,12 @@ export DOCKER_BUILDKIT=1
 bindkey -e
 bindkey '^U' backward-kill-line
 
-# Keep Zsh history separate from Bash's history format.
 HISTFILE="$HOME/.zsh_history"
 HISTSIZE=1000000
 SAVEHIST=1000000
 setopt APPEND_HISTORY SHARE_HISTORY HIST_IGNORE_DUPS HIST_IGNORE_SPACE
 
-# Ctrl-W stops at hyphens, including when EDITOR=vim selects vi bindings.
+# Stop Ctrl-W at hyphens.
 [[ -t 0 ]] && stty werase undef
 WORDCHARS=''
 bindkey '^W' backward-kill-word
@@ -32,14 +36,11 @@ cd() { builtin cd "$@" && ls; }
 fpath=("$HOME/.local/share/zsh/site-functions" $fpath)
 autoload -Uz compinit
 compinit
-if (( $+commands[jj] )); then
-    source <(jj util completion zsh)
+if (( $+commands[op] && ! $+_comps[op] )); then
+    source <(op completion zsh)
 fi
 if (( $+commands[rex] )); then
     source <(rex completion zsh)
-fi
-if (( $+commands[uv] )); then
-    source <(uv generate-shell-completion zsh)
 fi
 if (( $+commands[codex] )); then
     source <(command codex completion zsh)
@@ -59,16 +60,20 @@ if (( $+commands[fzf] )); then
 fi
 
 # Load after fzf so fzf-tab owns the Tab binding.
-if [[ -r /opt/homebrew/opt/fzf-tab/share/fzf-tab/fzf-tab.zsh ]]; then
-    source /opt/homebrew/opt/fzf-tab/share/fzf-tab/fzf-tab.zsh
+fzf_tab="$HOME/.local/share/zsh/fzf-tab/fzf-tab.zsh"
+if [[ -n $HOMEBREW_PREFIX ]]; then
+    fzf_tab="$HOMEBREW_PREFIX/opt/fzf-tab/share/fzf-tab/fzf-tab.zsh"
+fi
+if [[ -r $fzf_tab ]]; then
+    source "$fzf_tab"
 
-    # Keep completion compact and blend it into the terminal theme.
     zstyle ':fzf-tab:*' group-colors ''
     zstyle ':fzf-tab:*' fzf-flags \
         --style=minimal --height='~12' --no-border --no-preview \
         --color='fg:-1,bg:-1,fg+:-1,bg+:-1,hl:blue,hl+:blue,pointer:blue,prompt:blue' \
         --prompt='❯ ' --pointer='›'
 fi
+unset fzf_tab
 
 # Search history by the typed prefix with either terminal arrow-key sequence.
 autoload -Uz history-search-end
@@ -107,22 +112,3 @@ if (( $+commands[zoxide] )); then
     # Match cd's listing behavior without listing after a failed jump.
     __zoxide_cd() { builtin cd -- "$@" && ls; }
 fi
-
-#zstyle ':completion:*' menu no
-#
-## Use your existing LS_COLORS for the completion menu background/foreground
-#zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
-#
-## Group completion results by category (e.g., files, directories, flags)
-#zstyle ':completion:*' group-name ''
-#zstyle ':completion:*:descriptions' format '[%d]'
-#
-## Enable case-insensitive and partial-word matching
-## (e.g., typing 'doc' matches 'Documents' or 'docker')
-#zstyle ':completion:*' matcher-list 'm:{a-z}={A-Z}' 'r:|[._-]=* r:|=*' 'l:|=* r:|=*'
-
-
-# Todoist CLI (td) completions via tabtab
-# tabtab source for packages
-# uninstall by removing these lines
-[[ -f ~/.config/tabtab/zsh/__tabtab.zsh ]] && . ~/.config/tabtab/zsh/__tabtab.zsh || true

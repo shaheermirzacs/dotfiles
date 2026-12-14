@@ -3,4 +3,10 @@ set -eu
 
 # Package hash: {{ include "dot_local/share/private_nvim/language-servers/package.json" | sha256sum }}
 # Lockfile hash: {{ include "dot_local/share/private_nvim/language-servers/package-lock.json" | sha256sum }}
+{{ if and (eq .chezmoi.os "linux") (ne .chezmoi.osRelease.id "arch") -}}
+# Node {{ .packages.linux.binaries.node.version }}
+export PATH="$HOME/.local/opt/node/bin:$PATH"
+{{ else if eq .chezmoi.os "darwin" -}}
+export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
+{{ end -}}
 npm ci --prefix {{ printf "%s/.local/share/nvim/language-servers" .chezmoi.homeDir | quote }}

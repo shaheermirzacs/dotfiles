@@ -1,62 +1,50 @@
-# dotfiles
+# Dotfiles
 
-Managed with [chezmoi](https://www.chezmoi.io/).
+Zsh and development tools for macOS, Arch Linux, and glibc-based amd64 or
+arm64 Linux hosts with apt or dnf. Start with Git and SSH access to this repo.
 
-## Getting started
+## Install
 
-Install chezmoi and apply the dotfiles in one step:
+With [chezmoi](https://www.chezmoi.io/) installed, run the following.
+On Arch, install it first with `sudo pacman -S --needed chezmoi`.
 
-```bash
-sh -c "$(curl -fsLS get.chezmoi.io)" -- init --apply git@gitlab.com:shaheermirza/dotfiles.git
+```sh
+chezmoi init --apply git@github.com:shaheermirzacs/dotfiles.git
 ```
 
-If chezmoi is already installed:
+On other hosts you can install chezmoi and apply in one step.
 
-```bash
-chezmoi init --apply git@gitlab.com:shaheermirza/dotfiles.git
+```sh
+sh -c "$(curl -fsLS get.chezmoi.io)" -- init --apply git@github.com:shaheermirzacs/dotfiles.git
 ```
 
-On macOS, packages are installed automatically from the `Brewfile` via the
-`run_onchange_before_install-packages-darwin.sh.tmpl` script.
+Test `zsh -l` before closing your current session. If needed, run
+`chsh -s "$(command -v zsh)"` and log back in. Ghostty, Zed, and new tmux
+servers inherit the login shell. Existing Bash files and history stay intact.
 
-## Adding dotfiles
+## Update
 
-This repo has `autoCommit` and `autoPush` enabled (see `.chezmoi.toml.tmpl`), so
-any change chezmoi makes to the source directory is **automatically committed and
-pushed** to the remote.
+Run `chezmoi update` to pull and apply changes. For local edits, preview with
+`chezmoi diff` and run `chezmoi apply`. Chezmoi is configured to commit and
+push changes made through commands like `chezmoi add` and `chezmoi edit`.
+Commit and push direct edits to the source directory yourself.
 
-Track an existing dotfile (it gets the `dot_` prefix automatically):
+Edit `.chezmoidata/packages.yaml` to change the package lists.
 
-```bash
-chezmoi add ~/.zshrc
-```
+- **macOS** uses Homebrew Bundle with `--no-upgrade`.
+- **Arch** uses pacman and downloads fzf-tab. If another command owns
+  `task`, use `go-task` for Taskfiles.
+- **Other Linux hosts** use apt or dnf plus pinned downloads from
+  `.chezmoiexternal.yaml.tmpl`. Update each version and both architecture
+  checksums together.
 
-Edit a tracked file, then preview and apply:
+## Troubleshooting
 
-```bash
-chezmoi edit ~/.zshrc
-chezmoi diff
-chezmoi apply
-```
-
-Commands like `chezmoi add`, `chezmoi edit`, and `chezmoi chattr` all commit and
-push for you - no manual `git` needed.
-
-### When you still need a manual `git add`
-
-`autoCommit`/`autoPush` only fire for changes made **through chezmoi commands**.
-If you edit the source directory directly (bypassing `chezmoi`) — you must commit
-and push by hand. This applies when you:
-
-- Edit repo files that aren't managed dotfiles (`README.md`, `CLAUDE.md`,
-  `Brewfile`, `.chezmoiignore`, the `run_onchange_*` scripts, templates).
-- Create or modify files in the source dir with your own editor instead of
-  `chezmoi edit`.
-- Resolve a merge conflict or otherwise run raw git operations.
-
-In those cases:
-
-```bash
-chezmoi cd
-git add -A && git commit -m "Update dotfiles" && git push
-```
+- If Linux needs system packages, run `chezmoi apply` with sudo available
+  to your account, or have an administrator install the packages and retry.
+  Run chezmoi as your own user.
+- The first Arch migration backs up an existing `~/.zshrc` under
+  `~/.before-chezmoi.*`. It moves standalone Astral binaries and their
+  receipt there after verifying pacman's `uv` and `uvx`.
+- Git signs commits with 1Password on macOS. On Linux, make sure your SSH
+  agent has the configured signing key.

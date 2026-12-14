@@ -1,0 +1,27 @@
+{{ if eq .chezmoi.os "linux" -}}
+#!/bin/sh
+set -eu
+dir="$HOME/.local/share/zsh/site-functions"
+mkdir -p "$dir"
+cd "$dir"
+
+{{ if eq .chezmoi.osRelease.id "arch" -}}
+if [ "$HOME/.local/bin/task" -ef /usr/bin/go-task ]; then
+    /usr/bin/go-task --completion zsh > _task
+fi
+/usr/bin/uvx --generate-shell-completion zsh > _uvx
+{{ else -}}
+# Regenerate when the pinned tools change: {{ .packages.linux.binaries | toJson | sha256sum }}
+export PATH="$HOME/.local/bin:$PATH"
+gh completion -s zsh > _gh
+glab completion -s zsh > _glab
+task --completion zsh > _task
+just --completions zsh > _just
+bat --completion zsh > _bat
+fd --gen-completions zsh > _fd
+rg --generate complete-zsh > _rg
+uv generate-shell-completion zsh > _uv
+uvx --generate-shell-completion zsh > _uvx
+jj util completion zsh > _jj
+{{ end -}}
+{{ end -}}

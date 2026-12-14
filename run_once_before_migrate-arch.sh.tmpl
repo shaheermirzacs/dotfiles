@@ -1,0 +1,24 @@
+{{ if and (eq .chezmoi.os "linux") (eq .chezmoi.osRelease.id "arch") -}}
+#!/bin/sh
+set -eu
+
+# Keep the old shell and standalone uv recoverable together.
+receipt="$HOME/.config/uv/uv-receipt.json"
+if [ ! -f "$HOME/.zshrc" ] && [ ! -f "$receipt" ]; then exit 0; fi
+backup=$(mktemp -d "$HOME/.before-chezmoi.XXXXXXXX")
+if [ -f "$HOME/.zshrc" ]; then
+    cp -p "$HOME/.zshrc" "$backup/"
+fi
+
+if [ -f "$receipt" ] && [ -f "$HOME/.local/bin/uv" ] && [ -f "$HOME/.local/bin/uvx" ] &&
+    jq -e --arg prefix "$HOME/.local/bin" '
+        .source.owner == "astral-sh" and .source.name == "uv" and
+        .install_prefix == $prefix and .binaries == ["uv", "uvx"]
+    ' "$receipt" >/dev/null; then
+    pacman -Qo /usr/bin/uv /usr/bin/uvx >/dev/null
+    /usr/bin/uv --version
+    /usr/bin/uvx --version
+    mv "$HOME/.local/bin/uv" "$HOME/.local/bin/uvx" "$receipt" "$backup/"
+fi
+echo "Arch migration backup: $backup"
+{{ end -}}

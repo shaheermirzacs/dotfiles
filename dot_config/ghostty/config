@@ -1,4 +1,3 @@
-command = /opt/homebrew/bin/bash
 shell-integration-features = ssh-terminfo,ssh-env
 split-divider-color = FFFFFF
 bell-features = system

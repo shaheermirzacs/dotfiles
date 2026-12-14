@@ -10,13 +10,9 @@ Session.vim
 ssh
 ssh/**
 {{ if eq .chezmoi.os "linux" }}
-.bashrc
-.bash_profile
 .ssh/config
 .config/ghostty
 .config/ghostty/**
 .config/1Password
 .config/1Password/**
-{{ else }}
-.bashrc_personal
 {{ end }}

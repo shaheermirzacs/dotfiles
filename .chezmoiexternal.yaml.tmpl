@@ -1,35 +1,112 @@
 {{ if eq .chezmoi.os "linux" -}}
-{{ $arch := index (dict "amd64" "x86_64" "arm64" "aarch64") .chezmoi.arch -}}
-{{ if not $arch }}{{ fail "Linux tool downloads support amd64 and arm64 only" }}{{ end -}}
-# Latest stable releases checked 2026-10-28; bump the versioned URLs to upgrade.
-.local/bin/fzf:
+{{ if ne .chezmoi.osRelease.id "arch" -}}
+{{ $arch := .chezmoi.arch -}}
+{{ $cpu := index (dict "amd64" "x86_64" "arm64" "aarch64") $arch -}}
+{{ if not $cpu }}{{ fail "Linux tool downloads support amd64 and arm64 only" }}{{ end -}}
+{{ $target := printf "%s-unknown-linux-musl" $cpu -}}
+{{ $bin := .packages.linux.binaries -}}
+{{ $nodeArch := index (dict "amd64" "x64" "arm64" "arm64") $arch -}}
+{{ $nvimArch := index (dict "amd64" "x86_64" "arm64" "arm64") $arch -}}
+{{ $glow := printf "glow_%s_Linux_%s" $bin.glow.version $nvimArch -}}
+.local/bin/glow:
   type: archive-file
-  url: https://github.com/junegunn/fzf/releases/download/v0.74.5/fzf-0.74.5-linux_{{ .chezmoi.arch }}.tar.gz
-  path: fzf
+  url: https://github.com/charmbracelet/glow/releases/download/v{{ $bin.glow.version }}/{{ $glow }}.tar.gz
+  checksum: {sha256: {{ index $bin.glow $arch | quote }}}
+  path: {{ $glow }}/glow
   executable: true
-.local/bin/fd:
+.local/opt/lua-language-server:
+  type: archive
+  url: https://github.com/LuaLS/lua-language-server/releases/download/{{ $bin.luaLanguageServer.version }}/lua-language-server-{{ $bin.luaLanguageServer.version }}-linux-{{ $nodeArch }}.tar.gz
+  checksum: {sha256: {{ index $bin.luaLanguageServer $arch | quote }}}
+.local/bin/marksman:
+  type: file
+  url: https://github.com/artempyanykh/marksman/releases/download/{{ $bin.marksman.version }}/marksman-linux-{{ $nodeArch }}
+  checksum: {sha256: {{ index $bin.marksman $arch | quote }}}
+  executable: true
+.local/bin/taplo:
+  type: file
+  url: https://github.com/tamasfe/taplo/releases/download/{{ $bin.taplo.version }}/taplo-linux-{{ $cpu }}.gz
+  checksum: {sha256: {{ index $bin.taplo $arch | quote }}}
+  filter:
+    command: gzip
+    args: ["-dc"]
+  executable: true
+.local/bin/typst:
   type: archive-file
-  url: https://github.com/sharkdp/fd/releases/download/v10.5.0/fd-v10.5.0-{{ $arch }}-unknown-linux-musl.tar.gz
-  path: fd-v10.5.0-{{ $arch }}-unknown-linux-musl/fd
+  url: https://github.com/typst/typst/releases/download/v{{ $bin.typst.version }}/typst-{{ $target }}.tar.xz
+  checksum: {sha256: {{ index $bin.typst $arch | quote }}}
+  path: typst-{{ $target }}/typst
   executable: true
-.local/bin/bat:
+{{/* These releases put the executable at the archive root. */ -}}
+{{ range $name, $release := dict
+    "fzf"      (printf "junegunn/fzf/releases/download/v%s/fzf-%s-linux_%s" $bin.fzf.version $bin.fzf.version $arch)
+    "jj"       (printf "jj-vcs/jj/releases/download/v%s/jj-v%s-%s" $bin.jj.version $bin.jj.version $target)
+    "just"     (printf "casey/just/releases/download/%s/just-%s-%s" $bin.just.version $bin.just.version $target)
+    "starship" (printf "starship/starship/releases/download/v%s/starship-%s" $bin.starship.version $target)
+    "task"     (printf "go-task/task/releases/download/v%s/task_linux_%s" $bin.task.version $arch)
+    "zoxide"   (printf "ajeetdsouza/zoxide/releases/download/v%s/zoxide-%s-%s" $bin.zoxide.version $bin.zoxide.version $target)
+-}}
+.local/bin/{{ $name }}:
   type: archive-file
-  url: https://github.com/sharkdp/bat/releases/download/v0.26.1/bat-v0.26.1-{{ $arch }}-unknown-linux-musl.tar.gz
-  path: bat-v0.26.1-{{ $arch }}-unknown-linux-musl/bat
+  url: https://github.com/{{ $release }}.tar.gz
+  checksum: {sha256: {{ index $bin $name $arch | quote }}}
+  path: {{ $name }}
   executable: true
-.local/bin/starship:
+{{ end -}}
+{{ range $name := list "fd" "bat" -}}
+{{ $pkg := index $bin $name -}}
+{{ $dir := printf "%s-v%s-%s" $name $pkg.version $target -}}
+.local/bin/{{ $name }}:
   type: archive-file
-  url: https://github.com/starship/starship/releases/download/v1.27.0/starship-{{ $arch }}-unknown-linux-musl.tar.gz
-  path: starship
+  url: https://github.com/sharkdp/{{ $name }}/releases/download/v{{ $pkg.version }}/{{ $dir }}.tar.gz
+  checksum: {sha256: {{ index $pkg $arch | quote }}}
+  path: {{ $dir }}/{{ $name }}
   executable: true
-.local/bin/zoxide:
-  type: archive-file
-  url: https://github.com/ajeetdsouza/zoxide/releases/download/v0.10.0/zoxide-0.10.0-{{ $arch }}-unknown-linux-musl.tar.gz
-  path: zoxide
-  executable: true
+{{ end -}}
 .local/bin/glab:
   type: archive-file
-  url: https://gitlab.com/gitlab-org/cli/-/releases/v1.126.0/downloads/glab_1.126.0_linux_{{ .chezmoi.arch }}.tar.gz
+  url: https://gitlab.com/gitlab-org/cli/-/releases/v{{ $bin.glab.version }}/downloads/glab_{{ $bin.glab.version }}_linux_{{ $arch }}.tar.gz
+  checksum: {sha256: {{ index $bin.glab $arch | quote }}}
   path: bin/glab
   executable: true
+{{ $gh := printf "gh_%s_linux_%s" $bin.gh.version $arch -}}
+.local/bin/gh:
+  type: archive-file
+  url: https://github.com/cli/cli/releases/download/v{{ $bin.gh.version }}/{{ $gh }}.tar.gz
+  checksum: {sha256: {{ index $bin.gh $arch | quote }}}
+  path: {{ $gh }}/bin/gh
+  executable: true
+{{ $rg := printf "ripgrep-%s-%s" $bin.ripgrep.version $target -}}
+.local/bin/rg:
+  type: archive-file
+  url: https://github.com/BurntSushi/ripgrep/releases/download/{{ $bin.ripgrep.version }}/{{ $rg }}.tar.gz
+  checksum: {sha256: {{ index $bin.ripgrep $arch | quote }}}
+  path: {{ $rg }}/rg
+  executable: true
+{{ range $name := list "uv" "uvx" -}}
+.local/bin/{{ $name }}:
+  type: archive-file
+  url: https://github.com/astral-sh/uv/releases/download/{{ $bin.uv.version }}/uv-{{ $target }}.tar.gz
+  checksum: {sha256: {{ index $bin.uv $arch | quote }}}
+  path: uv-{{ $target }}/{{ $name }}
+  executable: true
+{{ end -}}
+.local/opt/nvim:
+  type: archive
+  url: https://github.com/neovim/neovim/releases/download/v{{ $bin.neovim.version }}/nvim-linux-{{ $nvimArch }}.tar.gz
+  checksum: {sha256: {{ index $bin.neovim $arch | quote }}}
+  stripComponents: 1
+.local/opt/node:
+  type: archive
+  url: https://nodejs.org/dist/v{{ $bin.node.version }}/node-v{{ $bin.node.version }}-linux-{{ $nodeArch }}.tar.xz
+  checksum: {sha256: {{ index $bin.node $arch | quote }}}
+  stripComponents: 1
+{{ end -}}
+{{ with index .packages.linux "fzf-tab" -}}
+.local/share/zsh/fzf-tab:
+  type: archive
+  url: https://codeload.github.com/Aloxaf/fzf-tab/tar.gz/refs/tags/v{{ .version }}
+  checksum: {sha256: {{ .sha256 | quote }}}
+  stripComponents: 1
+{{ end -}}
 {{ end -}}
