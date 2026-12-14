@@ -20,3 +20,10 @@ daemon_auto_start = false
 [memories]
 generate_memories = true
 use_memories = false
+
+[marketplaces.ponytail]
+source_type = "git"
+source = "https://github.com/DietrichGebert/ponytail.git"
+
+[plugins."ponytail@ponytail"]
+enabled = true
