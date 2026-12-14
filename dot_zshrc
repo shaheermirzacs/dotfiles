@@ -12,7 +12,11 @@ for bin_dir in "$HOME"/.local/opt/{node,nvim,lua-language-server}/bin \
 done
 unset brew_path bin_dir
 
-export CLICOLOR=1
+case "$OSTYPE" in
+    darwin*) export CLICOLOR=1 ;;
+    linux*)  alias ls='ls --color=auto' ;;
+esac
+
 export VISUAL=nvim
 export EDITOR="$VISUAL"
 export DOCKER_BUILDKIT=1
