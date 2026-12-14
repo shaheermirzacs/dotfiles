@@ -9,14 +9,6 @@ Session.vim
 .serena/**
 ssh
 ssh/**
-{{ if eq .chezmoi.hostname "shaheers-mbp" }}
-{{ range list "ai-check" "find-skills" "gitlab-maintenance" "glab" "glab-stack" "humanize" "rex" "rex-keybind" "work-on" }}
-.agents/skills/{{ . }}
-.agents/skills/{{ . }}/**
-{{ end }}
-.local/state/rex-keybind
-.local/state/rex-keybind/**
-{{ end }}
 {{ if eq .chezmoi.os "linux" }}
 .bashrc
 .bash_profile

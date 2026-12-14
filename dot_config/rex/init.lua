@@ -85,64 +85,6 @@ rex.bind("cmd+shift+m", "gitlab_view", { view = "mr" })
 rex.bind("cmd+shift+i", "gitlab_view", { view = "issue" })
 rex.bind("cmd+shift+c", "gitlab_view", { view = "ci" })
 
-{{ if ne .chezmoi.hostname "shaheers-mbp" -}}
-rex.action{
-  name = "neovim_keymaps",
-  title = "Show Neovim Keybinds",
-  run = function(ctx)
-    local view, err = rex.session.view{}
-    if not view then error(err, 0) end
-    local window
-    for _, candidate in ipairs(view.windows or {}) do
-      for _, layer in ipairs(candidate.layers or {}) do
-        for _, block in ipairs(layer.blocks or {}) do
-          if block.block_id == ctx.block_id then window = candidate end
-        end
-      end
-    end
-    if not window then error("The focused pane is not in a window", 0) end
-
-    for _, layer in ipairs(window.layers or {}) do
-      if layer.kind == "floating" then
-        for _, block in ipairs(layer.blocks or {}) do
-          if block.label == "Neovim Keybinds" then
-            local result
-            result, err = rex.session.set_layer_state{
-              layer_id = layer.layer_id, state = "normal", focus = true,
-            }
-            if not result then error(err, 0) end
-            return { layer_id = layer.layer_id, block_id = block.block_id }
-          end
-        end
-      end
-    end
-
-    local result
-    result, err = rex.session.new_layer{
-      window_id = window.window_id,
-      bounds = { 0.1, 0.1, 0.8, 0.8 },
-      focus = true,
-      layout = rex.layout.block{
-        flavor = terminal .. ".shell",
-        label = "Neovim Keybinds",
-        options = {
-          command = {
-            "python3",
-            os.getenv("HOME") .. "/.agents/skills/rex-keybind/scripts/rex_keybind.py",
-            "show",
-          },
-          exit = { on_completion = true },
-        },
-      },
-    }
-    if not result then error(err, 0) end
-    return result
-  end,
-}
-
-rex.bind("cmd+shift+k", "neovim_keymaps")
-
-{{ end -}}
 rex.action{
   name = "agent_plan_preview",
   title = "Show Live Agent Plan",
